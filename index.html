@@ -1,0 +1,136 @@
+Дмитрий Боровский, [18.02.2026 10:51]
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>WWE MiniApp — пример</title>
+    <style>
+        body{font-family:Inter,Arial,Helvetica,sans-serif;margin:0;background:#0f1720;color:#e6eef8}
+        .container{max-width:980px;margin:24px auto;padding:20px}
+        .card{background:#0b1220;border:1px solid #16202b;border-radius:10px;padding:16px;margin-bottom:16px}
+        h1{color:#ffd54a;margin:0 0 8px}
+        .row{display:flex;gap:12px;align-items:center}
+        .btn{background:#ffd54a;color:#08101a;padding:8px 12px;border-radius:8px;border:none;cursor:pointer;font-weight:700}
+        pre{background:#071127;padding:12px;border-radius:8px;overflow:auto;color:#cfe8ff}
+        .mock{background:#071227;border-radius:8px;padding:12px}
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>WWE — MiniApp (визуализация)</h1>
+
+        <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+                <div>
+                    <div style="font-size:14px;color:#9fb3d6">Пример miniapp, открываемого из Telegram (Web App)</div>
+                    <div style="font-size:12px;color:#9fb3d6">Miniapp получает скриншот, отправляет на распознавание и возвращает собранный билд</div>
+                </div>
+                <button class="btn" onclick="openMockWebApp()">Открыть мини-приложение</button>
+            </div>
+
+            <hr style="margin:12px 0;border-color:#102233" />
+
+            <div class="mock">
+                <!-- Короткая визуализация интерфейса -->
+                <div style="display:flex;gap:12px">
+                    <div style="width:220px;background:#071a2b;border-radius:8px;padding:8px">
+                        <div style="height:120px;background:#123244;border-radius:6px;margin-bottom:8px"></div>
+                        <div style="font-weight:700">Brock Lesnar</div>
+                        <div style="color:#9fb3d6;font-size:13px">Striker • 4★</div>
+                    </div>
+                    <div style="flex:1">
+                        <div style="display:flex;gap:8px;margin-bottom:8px">
+                            <button class="btn" onclick="simulateUpload('moves')">Загрузить приёмы</button>
+                            <button class="btn" onclick="simulateUpload('coaches')">Загрузить тренеров</button>
+                            <button class="btn" onclick="simulateUpload('plates')">Загрузить пластины</button>
+                        </div>
+                        <div id="miniLog" style="color:#9fb3d6;font-size:13px"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div style="font-weight:700;margin-bottom:8px">Как miniapp взаимодействует с ботом (схема)</div>
+            <ol style="color:#9fb3d6">
+                <li>Пользователь нажимает кнопку в боте -> открывается Web App.</li>
+                <li>Miniapp загружает скриншот и вызывает серверный endpoint: <code>/api/recognize</code>.</li>
+                <li>Сервер вызывает OpenAI Vision (или другой API) и возвращает результат.</li>
+                <li>Miniapp показывает результат и вызывает <code>Telegram.WebApp.sendData(JSON)</code>.</li>
+                <li>Бот получает сообщение с полем <code>web_app_data</code> и сохраняет/отправляет билд пользователю.</li>
+            </ol>
+        </div>
+
+        <div class="card">
+            <div style="font-weight:700;margin-bottom:8px">Пример кода miniapp (фрагмент)</div>
+            <pre><code>// upload + call recognition
+async function uploadAndRecognize(file){
+    const fd = new FormData();
+    fd.append('image', file);
+    const res = await fetch('/api/recognize',{method:'POST',body:fd});
+    return res.json();
+}
+
+// отправить результат в бота
+function sendResultToBot(result){
+    if(window.Telegram && window.Telegram.WebApp){
+        window.Telegram.WebApp.sendData(JSON.stringify(result));
+    } else {
+        console.log('No WebApp api, result:', result);
+    }
+}
+            </code></pre>
+        </div>
+
+        <div class="card">
+            <div style="font-weight:700;margin-bottom:8px">Пример обработки на стороне бота (Telegraf)</div>
+            <pre><code>// bot/webhook-or-polling.js (Telegraf)
+bot.on('message', async (ctx) => {
+    // Web App data arrives here
+    const webapp = ctx.message?.web_app_data?.data;
+    if(webapp){
+        const payload = JSON.parse(webapp);
+        // сохранить билд в Mongo или отправить пользователю
+        await ctx.reply('Билд получен: ' + (payload.character || '—'));
+        // например, saveBuild(payload)
+    }
+});
+            </code></pre>
+        </div>
+
+        <div class="card">
+            <div style="font-weight:700;margin-bottom:8px">Пример серверного endpoint для распознавания (Express)</div>
+            <pre><code>const express = require('express');
+const multer = require('multer');
+const axios = require('axios');
+const upload = multer();
+const app = express();
+
+app.post('/api/recognize', upload.single('image'), async (req,res)=>{
+    // req.file.buffer -> можно отправить в OpenAI Vision / S3 и вызвать API
+    // Здесь пример вызова внешнего API (замените URL/headers на реальные)
+    const imageUrl = 'https://...';
+    const r = await axios.post(process.env.OPENAI_VISION_URL, { image: imageUrl }, {
+        headers: { Authorization: `Bearer ${process.env.OPENAI_API_KEY}` }
+    });
+    res.json({ label: r.data?.label || 'unknown', raw: r.data });
+});
+            </code></pre>
+        </div>
+
+    </div>
+
+    <script>
+        function openMockWebApp(){
+            alert('Это локальный mock: в реальном боте Web App открывается из Telegram.');
+        }
+
+        function simulateUpload(type){
+            const log = document.getElementById('miniLog');
+            log.textContent = 'Имитация загрузки ' + type + ' → вызов распознавания...';
+            setTimeout(()=>{ log.textContent = 'Результат распознавания готов (пример)'; },800);
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,69 @@
+Дмитрий Боровский, [18.02.2026 11:02]
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Telegram — Preview (mock)</title>
+  <style>
+    body{background:#e9eef6;font-family:Arial;margin:0;padding:24px}
+    .wrap{max-width:520px;margin:0 auto}
+    .bubble{background:#fff;border-radius:12px;padding:12px;margin-bottom:12px;box-shadow:0 2px 6px rgba(2,18,32,0.06)}
+    .title{font-weight:700;margin-bottom:6px}
+    .meta{color:#607089;font-size:13px;margin-bottom:8px}
+    .item{display:flex;gap:10px;align-items:center;margin-bottom:8px}
+    .thumb{width:72px;height:72px;border-radius:8px;background:#dbe9ff}
+    .small{font-size:13px;color:#334e68}
+    .controls{display:flex;gap:8px;margin-top:8px}
+    .btn{background:#2f9be6;color:#fff;padding:8px 10px;border-radius:8px;border:none;cursor:pointer}
+    .btn.ghost{background:#cbd7e6;color:#17324a}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="bubble">
+      <div class="title">Brock Lesnar — Striker (4★)</div>
+      <div class="meta">Класс: Striker • Цвета: 🟩🟪⬛</div>
+      <div style="display:flex;gap:8px">
+        <div class="thumb"></div>
+        <div>
+          <div class="small"><b>Green Move</b> — 120k • Charge 6</div>
+          <div class="small"><b>Purple Move</b> — 150k • Charge 7</div>
+          <div class="small"><b>Black Move</b> — 180k • Charge 8</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="bubble">
+      <div class="title">Тренеры</div>
+      <div class="item"><div class="thumb"></div><div class="small"><b>Trainer 1</b><br>+MP Green</div></div>
+      <div class="item"><div class="thumb"></div><div class="small"><b>Trainer 2</b><br>+Gem Damage</div></div>
+    </div>
+
+    <div class="bubble">
+      <div class="title">Пояс</div>
+      <div class="item"><div class="thumb"></div><div class="small"><b>Striker Strap</b><br>+20% Gem Damage • +2 MP</div></div>
+    </div>
+
+    <div class="bubble">
+      <div class="title">Пластины</div>
+      <div class="item"><div class="thumb"></div><div class="small"><b>Plate 1</b><br>+3 MP on Green</div></div>
+      <div class="item"><div class="thumb"></div><div class="small"><b>Plate 2</b><br>+Gem Damage</div></div>
+    </div>
+
+    <div class="bubble">
+      <div class="title">Итоговый билд</div>
+      <div class="small">Приёмы: Green, Purple, Black<br>Тренеры: Trainer 1, Trainer 2<br>Пояс: Striker Strap<br>Пластины: Plate 1, Plate 2</div>
+      <div class="controls">
+        <button class="btn ghost">Изменить</button>
+        <button class="btn">Сохранить</button>
+      </div>
+    </div>
+
+    <div class="bubble">
+      <div style="font-weight:700;margin-bottom:6px">Как это связано с ботом</div>
+      <div class="small">После того как miniapp сформировал билд, он вызывает <code>Telegram.WebApp.sendData()</code> — бот получает данные в поле <code>message.web_app_data</code>. Потом бот сохраняет билд в Mongo и отправляет подтверждение пользователю.</div>
+    </div>
+  </div>
+</body>
+</html>

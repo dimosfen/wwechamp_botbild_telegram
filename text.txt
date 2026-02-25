@@ -1,0 +1,24 @@
+project/
+│
+├── bot/
+│   ├── bot.js                 # точка входа
+│   ├── handlers/
+│   │   ├── buildRequest.js    # обработка "дай билд"
+│   │   ├── buildAdd.js        # добавление билда
+│   │   ├── photoHandler.js    # распознавание персонажа по фото
+│   │   └── commands.js
+│   └── utils/
+│       ├── sendBuild.js       # отправка билда в виде сообщений
+│       └── sendSections.js    # отправка блоков (moves, coaches, belt)
+│
+├── core/
+│   ├── recognition.js         # распознавание изображений
+│   ├── buildAssembler.js      # сборка билда
+│   └── recommendations.js     # рекомендуемые пластины
+│
+├── database/
+│   ├── models.js              # модели персонажей, билдов
+│   └── queries.js             # SQL-запросы
+│
+└── config/
+    └── config.js
